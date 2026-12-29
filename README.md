@@ -92,6 +92,10 @@ On Windows, the included build script can also be used:
 build.bat
 ```
 
+The `run.bat` and `run.sh` launchers detect a missing `target/landroid.jar` and build it
+automatically before starting the application. A JDK 8+ must be available through
+`JAVA_HOME` or the system `PATH`.
+
 ## Usage
 
 Start the application:
@@ -209,6 +213,16 @@ utilities and reference checkouts are intentionally excluded from the distributi
 - The original Landroid simulator has no audio, and this implementation does not add any.
 - The application scales its logical canvas to the window aspect ratio; layout and HUD
   scaling adapt to portrait and landscape windows.
+
+## Troubleshooting
+
+| Symptom | Resolution |
+|---|---|
+| `Unable to access jarfile target/landroid.jar` | Build first with `mvn clean package`, or use `run.bat` / `run.sh`, which build automatically. |
+| `UnsupportedClassVersionError` | Use Java 8 or newer. The jar targets Java 8 bytecode. |
+| `java.lang.HeadlessException` or a headless-environment message | Run the application in a graphical desktop session with Swing support. |
+| `javac` or `mvn` not found | Install a JDK 8+ and Maven 3.6+; set `JAVA_HOME` if necessary. |
+| `JAVA_HOME does not contain javac` | Point `JAVA_HOME` at a JDK, not a JRE. |
 
 ## References and attribution
 
