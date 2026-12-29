@@ -182,7 +182,7 @@ src/main/java/com/android/egg/landroid/
 src/main/java/com/android/egg/landroid/desktop/
   Main.java  Options.java  GamePanel.java  Renderer.java  Hud.java  Fonts.java
 src/main/resources/fonts/DroidSansMono.ttf
-pom.xml  build.bat  run*.bat  verify.bat
+pom.xml  build.bat  build.sh  run*.bat
 ```
 
 ## References and attribution
