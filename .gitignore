@@ -1,0 +1,13 @@
+target/
+out/
+tools/
+_ref-landroid/
+_ref-android17/
+aosp-src/
+aosp-src16/
+*.class
+*.err.txt
+*.out.txt
+.idea/
+.vscode/
+*.iml
