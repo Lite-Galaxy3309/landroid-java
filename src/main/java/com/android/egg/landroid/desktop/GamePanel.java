@@ -26,7 +26,6 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
-import java.awt.image.BufferedImage;
 import java.util.Locale;
 
 /** Swing host for the landroid simulation. */
@@ -43,12 +42,10 @@ public final class GamePanel extends JPanel {
     public final boolean showControls;
     public final boolean flag;
     public final float safeLeft, safeTop, safeRight, safeBottom;
-    private final boolean fixedZoom;
     private final float windowScale;
     private final float userUiScale;
     private final boolean fitWindow;
     private float uiScale = 1f;
-    private boolean fullscreen = false;
 
     private final Renderer renderer;
     private final Hud hud = new Hud();
@@ -100,14 +97,6 @@ public final class GamePanel extends JPanel {
         universe.add(autopilot);
         autopilot.enabled = o.autopilot;
         this.dynamicZoom = o.autopilot;
-        this.cameraZoom = o.zoom;
-        this.fixedZoom = o.followStar;
-        if (o.followStar) {
-            universe.follow = universe.star;
-            autopilot.enabled = false;
-            this.dynamicZoom = false;
-        }
-
         this.designation = dessertCode(sdk) + "-" + (o.seed % 100_000L);
         this.renderer = new Renderer(flag);
 
@@ -201,19 +190,15 @@ public final class GamePanel extends JPanel {
             GraphicsDevice gd = f.getGraphicsConfiguration().getDevice();
             if (gd.getFullScreenWindow() == f) {
                 gd.setFullScreenWindow(null);
-                fullscreen = false;
             } else {
                 gd.setFullScreenWindow(f);
-                fullscreen = true;
             }
         } catch (Exception e) {
             // Some window managers do not allow a decorated frame in true fullscreen.
             if (f.getExtendedState() == JFrame.MAXIMIZED_BOTH) {
                 f.setExtendedState(JFrame.NORMAL);
-                fullscreen = false;
             } else {
                 f.setExtendedState(JFrame.MAXIMIZED_BOTH);
-                fullscreen = true;
             }
         }
         f.setVisible(true);
@@ -287,7 +272,6 @@ public final class GamePanel extends JPanel {
     }
 
     public void updateCamera() {
-        if (fixedZoom) return;
         Planet closest = universe.closestPlanet();
         float distToNearestSurf = Math.max(0f,
                 closest.pos.sub(universe.ship.pos).mag() - closest.radius * 1.2f);
@@ -380,20 +364,6 @@ public final class GamePanel extends JPanel {
         if (s > 1f) s = 1f;
         return s;
     }
-
-    /** Render the current frame to an offscreen logical-resolution image. */
-    public BufferedImage renderImage() {
-        BufferedImage img = new BufferedImage(logicalW, logicalH, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = img.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setColor(PaletteBlack());
-        g.fillRect(0, 0, logicalW, logicalH);
-        drawScene(g, logicalW, logicalH, userUiScale > 0f ? userUiScale : 1f);
-        g.dispose();
-        return img;
-    }
-
-    private static Color PaletteBlack() { return new Color(0x16161D); }
 
     public String getDesignation() { return designation; }
 
