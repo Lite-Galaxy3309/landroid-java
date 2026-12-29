@@ -2,6 +2,7 @@ package com.android.egg.landroid.desktop;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+import java.awt.GraphicsEnvironment;
 
 /** Application entry point. */
 public final class Main {
@@ -19,6 +20,11 @@ public final class Main {
         }
         if (options.help) {
             Options.printHelp();
+            return;
+        }
+        if (GraphicsEnvironment.isHeadless()) {
+            System.err.println("Landroid Java requires a graphical desktop environment (Swing).");
+            System.exit(1);
             return;
         }
 

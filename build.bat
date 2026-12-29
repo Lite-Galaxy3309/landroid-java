@@ -5,8 +5,18 @@ set "DIR=%~dp0"
 set "JAVAC=javac"
 set "JAR=jar"
 if defined JAVA_HOME (
+  if not exist "%JAVA_HOME%\bin\javac.exe" (
+    echo JAVA_HOME does not contain javac: %JAVA_HOME%
+    exit /b 1
+  )
   if exist "%JAVA_HOME%\bin\javac.exe" set "JAVAC=%JAVA_HOME%\bin\javac.exe"
   if exist "%JAVA_HOME%\bin\jar.exe" set "JAR=%JAVA_HOME%\bin\jar.exe"
+) else (
+  where javac >nul 2>nul
+  if errorlevel 1 (
+    echo JDK not found. Install JDK 8+ and set JAVA_HOME, or add javac to PATH.
+    exit /b 1
+  )
 )
 
 if not exist "%DIR%target" mkdir "%DIR%target"

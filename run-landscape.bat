@@ -1,4 +1,4 @@
 @echo off
 setlocal
 set "DIR=%~dp0"
-java -jar "%DIR%target\landroid.jar" --landscape %*
+call "%DIR%run.bat" --landscape %*

@@ -1,4 +1,4 @@
 @echo off
 setlocal
 set "DIR=%~dp0"
-java -jar "%DIR%target\landroid.jar" --version=17 %*
+call "%DIR%run.bat" --version=17 %*
