@@ -5,7 +5,7 @@ import java.util.GregorianCalendar;
 
 /** Command-line options. */
 public final class Options {
-    public int sdk = 36;
+    public int sdk = 37;
     public long seed;
     public boolean seedSet = false;
     public boolean autopilot = false;
@@ -25,6 +25,8 @@ public final class Options {
     public boolean orientationExplicit = false;
     public boolean fullscreen = false;
     public float uiScale = 0f; // 0 = auto (physical font capped near 22px)
+    public boolean intro;
+    public boolean introSet = false;
 
     public static Options parse(String[] args) {
         Options o = new Options();
@@ -71,6 +73,16 @@ public final class Options {
             }
             if ("fullscreen".equals(key)) {
                 o.fullscreen = true;
+                continue;
+            }
+            if ("intro".equals(key)) {
+                o.intro = true;
+                o.introSet = true;
+                continue;
+            }
+            if ("no-intro".equals(key)) {
+                o.intro = false;
+                o.introSet = true;
                 continue;
             }
             if (value == null) {
@@ -122,6 +134,7 @@ public final class Options {
             o.width = 1200;
             o.height = 2400;
         }
+        if (!o.introSet) o.intro = o.sdk >= 37;
         if (!o.seedSet) o.seed = dailySeed();
         return o;
     }
@@ -165,10 +178,10 @@ public final class Options {
     }
 
     public static void printHelp() {
-        System.out.println("Landroid Java 1.0.0");
+        System.out.println("Landroid Java 1.1.0");
         System.out.println("Usage: java -jar target/landroid.jar [options]");
-        System.out.println("  --version=15|16|17   Android version (default 16 classic)");
-        System.out.println("  --classic             Shortcut for --version=16 (default many-planet tables)");
+        System.out.println("  --version=15|16|17   Android version (default 17)");
+        System.out.println("  --classic             Shortcut for --version=16 (classic multi-planet tables)");
         System.out.println("  --date=YYYY-MM-DD     Daily seed date (default today)");
         System.out.println("  --seed=N              Explicit universe seed");
         System.out.println("  --autopilot           Start with AUTO engaged");
@@ -177,8 +190,10 @@ public final class Options {
         System.out.println("  --portrait            Force 1200x2400 portrait mode");
         System.out.println("  --density=F           Android density (default 3.5)");
         System.out.println("  --scale=F             Initial window scale (default 0.42)");
-        System.out.println("  --ui-scale=F          HUD scale override (auto by default, ~22px text)");
+        System.out.println("  --ui-scale=F          HUD and intro scale override (auto by default)");
         System.out.println("  --fullscreen          Start fullscreen (F11 toggles)");
+        System.out.println("  --intro               Show the Android 17 17-star + platlogo warp trigger");
+        System.out.println("  --no-intro            Skip the trigger and open the game directly");
         System.out.println("  --safe-left=F         Extra HUD left inset in logical px");
         System.out.println("  --safe-top=F          Extra HUD top inset in logical px");
         System.out.println("  --safe-right=F        Extra HUD right inset in logical px");

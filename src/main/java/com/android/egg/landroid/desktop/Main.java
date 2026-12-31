@@ -2,7 +2,10 @@ package com.android.egg.landroid.desktop;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
+import java.awt.Insets;
+import java.awt.Toolkit;
 
 /** Application entry point. */
 public final class Main {
@@ -36,6 +39,23 @@ public final class Main {
                 frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
                 frame.setContentPane(panel);
                 frame.pack();
+                if (frame.getExtendedState() != JFrame.NORMAL) {
+                    frame.setExtendedState(JFrame.NORMAL);
+                }
+                Dimension pref = panel.getPreferredSize();
+                Insets insets = frame.getInsets();
+                frame.setSize(pref.width + insets.left + insets.right,
+                        pref.height + insets.top + insets.bottom);
+                Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
+                int maxW = Math.max(320, screen.width - 80);
+                int maxH = Math.max(240, screen.height - 120);
+                Dimension size = frame.getSize();
+                if (size.width > maxW || size.height > maxH) {
+                    double fit = Math.min(maxW / (double) size.width,
+                            maxH / (double) size.height);
+                    frame.setSize((int) Math.round(size.width * fit),
+                            (int) Math.round(size.height * fit));
+                }
                 frame.setLocationRelativeTo(null);
                 frame.setVisible(true);
                 panel.requestFocusInWindow();

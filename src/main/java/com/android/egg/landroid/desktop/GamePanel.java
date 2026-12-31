@@ -18,6 +18,7 @@ import java.awt.Graphics2D;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
@@ -50,6 +51,7 @@ public final class GamePanel extends JPanel {
     private final Renderer renderer;
     private final Hud hud = new Hud();
     private final String designation;
+    private Intro intro;
 
     public boolean dynamicZoom;
     public float cameraZoom = 1f;
@@ -99,6 +101,7 @@ public final class GamePanel extends JPanel {
         this.dynamicZoom = o.autopilot;
         this.designation = dessertCode(sdk) + "-" + (o.seed % 100_000L);
         this.renderer = new Renderer(flag);
+        this.intro = o.intro ? new Intro(o) : null;
 
         setPreferredSize(new Dimension((int) (logicalW * o.windowScale),
                 (int) (logicalH * o.windowScale)));
@@ -112,6 +115,10 @@ public final class GamePanel extends JPanel {
                 }
                 requestFocusInWindow();
                 Vec2 p = toLogical(e);
+                if (intro != null) {
+                    intro.mousePressed(p.x, p.y);
+                    return;
+                }
                 if (showControls && elapsed >= 1.5f && hud.getAutoRect().contains(p.x, p.y)) {
                     autoPressed = true;
                     toggleAutopilot();
@@ -125,12 +132,21 @@ public final class GamePanel extends JPanel {
             }
 
             @Override public void mouseDragged(MouseEvent e) {
+                if (intro != null) {
+                    Vec2 p = toLogical(e);
+                    intro.mouseDragged(p.x, p.y);
+                    return;
+                }
                 if (!dragging) return;
                 stickTarget = toLogical(e);
                 applyStick();
             }
 
             @Override public void mouseReleased(MouseEvent e) {
+                if (intro != null) {
+                    intro.mouseReleased();
+                    return;
+                }
                 if (autoPressed) {
                     autoPressed = false;
                     return;
@@ -146,10 +162,22 @@ public final class GamePanel extends JPanel {
 
         addKeyListener(new KeyAdapter() {
             @Override public void keyPressed(KeyEvent e) {
+                if (intro != null) {
+                    if (e.getKeyCode() == KeyEvent.VK_SPACE) intro.keyPressed();
+                    else if (e.getKeyCode() == KeyEvent.VK_L) toggleOrientation();
+                    else if (e.getKeyCode() == KeyEvent.VK_F11) toggleFullscreen();
+                    return;
+                }
                 if (e.getKeyCode() == KeyEvent.VK_A) toggleAutopilot();
                 else if (e.getKeyCode() == KeyEvent.VK_Z) dynamicZoom = !dynamicZoom;
                 else if (e.getKeyCode() == KeyEvent.VK_L) toggleOrientation();
                 else if (e.getKeyCode() == KeyEvent.VK_F11) toggleFullscreen();
+            }
+
+            @Override public void keyReleased(KeyEvent e) {
+                if (intro != null && e.getKeyCode() == KeyEvent.VK_SPACE) {
+                    intro.keyReleased();
+                }
             }
         });
     }
@@ -177,6 +205,16 @@ public final class GamePanel extends JPanel {
             JFrame f = (JFrame) getParent();
             f.setTitle(getWindowTitle());
             f.pack();
+            Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
+            int maxW = Math.max(320, screen.width - 80);
+            int maxH = Math.max(240, screen.height - 120);
+            Dimension size = f.getSize();
+            if (size.width > maxW || size.height > maxH) {
+                double fit = Math.min(maxW / (double) size.width,
+                        maxH / (double) size.height);
+                f.setSize((int) Math.round(size.width * fit),
+                        (int) Math.round(size.height * fit));
+            }
             f.setLocationRelativeTo(null);
         }
         repaint();
@@ -247,6 +285,17 @@ public final class GamePanel extends JPanel {
     }
 
     public void tick(long nanos) {
+        if (intro != null) {
+            intro.setUiScale(uiScale);
+            intro.update(nanos, logicalW, logicalH);
+            if (intro.isDone()) {
+                intro = null;
+                startNanos = 0L;
+                lastNanos = 0L;
+                elapsed = 0f;
+            }
+            return;
+        }
         if (startNanos == 0L) {
             startNanos = nanos;
             lastNanos = nanos;
@@ -259,6 +308,7 @@ public final class GamePanel extends JPanel {
 
     /** Deterministic headless stepping at 60 Hz. */
     public void simulateFrames(int frames) {
+        intro = null;
         long base = 1_000_000_000L;
         universe.step(base);
         elapsed = 0f;
@@ -313,12 +363,17 @@ public final class GamePanel extends JPanel {
         viewOffsetX = (getWidth() - logicalW * viewScale) / 2.0;
         viewOffsetY = (getHeight() - logicalH * viewScale) / 2.0;
         uiScale = effectiveUiScale(viewScale);
+        if (intro != null) intro.setUiScale(uiScale);
 
         g2.setColor(Color.BLACK);
         g2.fillRect(0, 0, getWidth(), getHeight());
         g2.translate(viewOffsetX, viewOffsetY);
         g2.scale(viewScale, viewScale);
-        drawScene(g2, logicalW, logicalH, uiScale);
+        if (intro != null) {
+            intro.draw(g2, logicalW, logicalH);
+        } else {
+            drawScene(g2, logicalW, logicalH, uiScale);
+        }
         g2.dispose();
     }
 
